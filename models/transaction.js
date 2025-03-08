@@ -24,8 +24,8 @@ const transactionSchema = new mongoose.Schema({
     trim: true,
   },
   type: {
-    type: String,
-    enum: ['CREDIT', 'DEBIT'],
+    type: Number,
+    enum: [1, -1],
     required: true,
   },
   date: {

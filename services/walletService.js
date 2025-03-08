@@ -19,7 +19,7 @@ const createWallet = async ({ name, balance = 0 }) => {
         amount: parsedBalance,
         balance: parsedBalance,
         description: "Setup",
-        type: "CREDIT",
+        type: 1,
         date: new Date(),
       }],
       { session }

@@ -5,7 +5,7 @@ const formatTransactionResponse = (wallet, transaction) => {
     transactionId: transaction._id,
     amount: transaction.amount,
     description: transaction.description,
-    type: transaction.type,
+    type: transaction.type === 1 ? "CREDIT" : "DEBIT",
     date: transaction.date,
   };
 };
@@ -19,7 +19,7 @@ const formatTransactionsList = (transactions) => {
     balance: transaction.balance,
     description: transaction.description,
     date: transaction.date,
-    type: transaction.type,
+    type: transaction.type === 1 ? "CREDIT" : "DEBIT"
   }));
 };
 

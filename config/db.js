@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const connectDB = async () => {
   try {
     const conn = await mongoose.connect(process.env.MONGO_URI, {
-      maxPoolSize: 50 //Allows 50 concurrent db connections 
+      maxPoolSize: 50, //Allows 50 concurrent db connections 
     });
 
     console.log(`MongoDB Connected: ${conn.connection.host}`);

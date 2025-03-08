@@ -35,7 +35,7 @@ const processTransaction = async (walletId, { amount, description }) => {
         amount: Math.abs(parsedAmount),
         balance: newBalance,
         description,
-        type: parsedAmount >= 0 ? "CREDIT" : "DEBIT",
+        type: parsedAmount >= 0 ? 1 : -1,
         date: new Date(),
       }],
       { session }
