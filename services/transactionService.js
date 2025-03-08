@@ -32,7 +32,7 @@ const processTransaction = async (walletId, { amount, description }) => {
     const transaction = await Transaction.create(
       [{
         walletId,
-        amount: parsedAmount,
+        amount: Math.abs(parsedAmount),
         balance: newBalance,
         description,
         type: parsedAmount >= 0 ? "CREDIT" : "DEBIT",
@@ -53,12 +53,13 @@ const processTransaction = async (walletId, { amount, description }) => {
 };
 
 // Get wallet transactions with pagination
-const getWalletTransactions = async ({ walletId, skip = 0, limit = 10 }) => {
+const getWalletTransactions = async ({ walletId, skip = 0, limit = 10, sort_by = "date", sort_order = "desc" }) => {
   const wallet = await Wallet.findById(walletId);
   if (!wallet) return { error: true, status: 404, message: "Wallet not found" };
 
+  const order = sort_order === "asc" ? 1 : -1
   const transactions = await Transaction.find({ walletId })
-    .sort({ date: -1 })
+    .sort({ [sort_by]: order })
     .skip(parseInt(skip))
     .limit(parseInt(limit));
 
