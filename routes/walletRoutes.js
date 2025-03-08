@@ -4,6 +4,7 @@ const walletController = require('../controllers/walletController');
 const transactionController = require('../controllers/transactionController');
 const walletParamValidator = require('../validators/walletParamValidator');
 const transactionParamValidator = require('../validators/transactionParamValidator');
+const walletRateLimiter = require("../middlewares/rateLimiter");
 
 // Wallet routes
 router.post(
@@ -23,6 +24,7 @@ router.get(
 // Transaction routes
 router.post(
   '/transact/:walletId',
+  walletRateLimiter,
   transactionParamValidator.validateTransact,
   transactionParamValidator.handleValidationErrors,
   transactionController.transact

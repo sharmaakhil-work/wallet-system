@@ -3,8 +3,7 @@ const mongoose = require('mongoose');
 const connectDB = async () => {
   try {
     const conn = await mongoose.connect(process.env.MONGO_URI, {
-      useNewUrlParser: true,//deprecated use another
-      useUnifiedTopology: true,//deprecated use another
+      maxPoolSize: 50 //Allows 50 concurrent db connections 
     });
 
     console.log(`MongoDB Connected: ${conn.connection.host}`);
@@ -14,4 +13,10 @@ const connectDB = async () => {
   }
 };
 
-module.exports = connectDB;
+// Function to close the DB connection (needed for Jest cleanup)
+const closeDB = async () => {
+  await mongoose.connection.close();
+  console.log("MongoDB Disconnected");
+};
+
+module.exports = { connectDB, closeDB };

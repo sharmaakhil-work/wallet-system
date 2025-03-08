@@ -32,11 +32,8 @@ const validateTransact = [
     }),
   
   body('description')
-    .exists()
-    .withMessage('Description is required')
-    .trim()
-    .notEmpty()
-    .withMessage('Description cannot be empty'),
+    .optional()
+    .trim(),
   
   // Check for unexpected fields
   (req, res, next) => {

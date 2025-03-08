@@ -1,8 +1,9 @@
 const express = require('express');
 const dotenv = require('dotenv');
 const cors = require('cors');
+// const limiter = require("./middlewares/rateLimiter");
 const helmet = require('helmet');
-const connectDB = require('./config/db');
+const { connectDB } = require('./config/db');
 const routes = require('./routes/walletRoutes');
 
 console.log("**********")
@@ -16,6 +17,7 @@ connectDB();
 const app = express();
 
 // Middleware
+// app.use(limiter);
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
@@ -40,6 +42,12 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+// Only start the server if this file is run directly (not during tests)
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+// Export app for testing
+module.exports = app;
