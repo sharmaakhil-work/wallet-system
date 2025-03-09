@@ -64,10 +64,10 @@ class ExportCSV {
         skip += limit;
         let remainingRecords = totalRecords - skip;
         if (remainingRecords <= 0) break;
-        let limit = remainingRecords < limit ? remainingRecords : limit;
+        limit = remainingRecords < limit ? remainingRecords : limit;
   
         // Fetch the next batch based on the updated skip and limit
-        response = await getTransactions(this.walletId, skip, currentLimit);
+        response = await getTransactions(this.walletId, skip, limit);
         allTransactions = allTransactions.concat(response.data);
       }
   
