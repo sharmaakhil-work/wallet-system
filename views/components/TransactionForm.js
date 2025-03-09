@@ -17,7 +17,7 @@ class TransactionForm {
         </div>
         <div class="mb-3">
           <label for="transaction-description" class="form-label">Description</label>
-          <input type="text" class="form-control" id="transaction-description" required>
+          <input type="text" class="form-control" id="transaction-description">
         </div>
         <div class="mb-3">
           <label class="form-label d-block">Transaction Type</label>
