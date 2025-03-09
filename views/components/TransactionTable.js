@@ -124,12 +124,12 @@ class TransactionTable {
             <div>${formattedDate}</div>
             <small class="text-muted">${formattedTime}</small>
           </td>
-          <td>
+          <td class="align-middle">
             <span class="badge ${isCredit ? 'bg-success' : 'bg-danger'}">${transaction.type}</span>
           </td>
-          <td>${transaction.description || 'N/A'}</td>
-          <td class="${amountClass}">${amountSign}${formatCurrency(transaction.amount)}</td>
-          <td>${formatCurrency(transaction.balance)}</td>
+          <td class="align-middle">${transaction.description || 'N/A'}</td>
+          <td class="${amountClass} align-middle">${amountSign}${formatCurrency(transaction.amount)}</td>
+          <td class="align-middle">${formatCurrency(transaction.balance)}</td>
         </tr>
       `;
     }).join('');
