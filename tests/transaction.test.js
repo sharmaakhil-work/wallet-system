@@ -50,6 +50,6 @@ describe("Transaction API Tests", () => {
     const response = await request(app).get(`/transactions?walletId=${walletId}`);
 
     expect(response.status).toBe(200);
-    expect(response.body.length).toBeGreaterThanOrEqual(2);
+    expect(response.body["data"].length).toBeGreaterThanOrEqual(2);
   });
 });
