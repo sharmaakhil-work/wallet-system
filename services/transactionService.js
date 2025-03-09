@@ -58,12 +58,16 @@ const getWalletTransactions = async ({ walletId, skip = 0, limit = 10, sort_by =
   if (!wallet) return { error: true, status: 404, message: "Wallet not found" };
 
   const order = sort_order === "asc" ? 1 : -1
+
+  // Get total number of transactions (for pagination)
+  const totalRecords = await Transaction.countDocuments({ walletId });
+
   const transactions = await Transaction.find({ walletId })
     .sort({ [sort_by]: order })
     .skip(parseInt(skip))
     .limit(parseInt(limit));
 
-  return formatTransactionsList(transactions);
+  return {data: formatTransactionsList(transactions), totalRecords: totalRecords};
 };
 
 module.exports = {

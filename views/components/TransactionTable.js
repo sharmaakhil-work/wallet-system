@@ -18,18 +18,17 @@ class TransactionTable {
       this.showLoading();
       
       const skip = (this.currentPage - 1) * this.pageSize;
+      
       const transactions = await getTransactions(
         this.walletId, 
         skip, 
         this.pageSize
       );
-      
-      this.transactions = transactions;
+      this.transactions = transactions["data"];
       this.renderTable();
       
-      // Load total count for pagination (this would ideally come from the API)
-      // For now, assuming we'll only paginate what we have
-      this.totalTransactions = Math.max(this.transactions.length, this.totalTransactions);
+      // Load total count for pagination
+      this.totalTransactions = transactions["totalRecords"]
       this.renderPagination();
     } catch (error) {
       this.showError(error.message || 'Failed to load transactions.');

@@ -37,4 +37,12 @@ router.get(
   transactionController.getTransactions
 );
 
+router.get("/home", (req, res) => {
+  res.sendFile("views/index.html", { root: "./" });
+})
+
+router.get("/transaction-history", (req, res) => {
+  res.sendFile("views/transactions.html", { root: "./" });
+})
+
 module.exports = router;

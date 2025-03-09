@@ -1,0 +1,80 @@
+/* Custom styles for the Wallet System */
+
+/* Add some spacing to the page */
+body {
+  padding-bottom: 60px;
+}
+
+/* Card styling */
+.card {
+  border-radius: 10px;
+  border: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* Button styling */
+.btn {
+  border-radius: 5px;
+  padding: 8px 16px;
+}
+
+.btn-primary {
+  background-color: #4e73df;
+  border-color: #4e73df;
+}
+
+.btn-primary:hover {
+  background-color: #2e59d9;
+  border-color: #2e59d9;
+}
+
+/* Transaction table styling */
+.table {
+  margin-bottom: 0;
+}
+
+.sort-btn {
+  background: none;
+  border: none;
+  padding: 0 5px;
+  color: #6c757d;
+}
+
+.sort-btn:hover {
+  color: #4e73df;
+}
+
+/* Badge styling */
+.badge {
+  padding: 0.4em 0.6em;
+  font-weight: 500;
+}
+
+/* Card header */
+.card-header {
+  background-color: white;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+/* Page title */
+h1 {
+  color: #333;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+}
+
+/* Make forms more compact on small screens */
+@media (max-width: 768px) {
+  .form-control, .btn {
+    margin-bottom: 10px;
+  }
+  
+  .card-body {
+    padding: 1rem;
+  }
+}

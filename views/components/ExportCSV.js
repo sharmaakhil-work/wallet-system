@@ -29,13 +29,13 @@ class ExportCSV {
         // Get all transactions - we'll need to fetch all pages
         const allTransactions = await this.fetchAllTransactions();
         
-        if (allTransactions.length === 0) {
+        if (allTransactions["data"] === 0) {
           this.showStatus('No transactions to export.', 'warning');
           return;
         }
         
         // Generate and download CSV
-        this.generateAndDownloadCSV(allTransactions);
+        this.generateAndDownloadCSV(allTransactions["data"]);
         this.showStatus('CSV file downloaded successfully!', 'success');
       } catch (error) {
         this.showStatus('Failed to export transactions: ' + (error.message || 'Unknown error'), 'danger');
@@ -47,14 +47,37 @@ class ExportCSV {
   }
 
   async fetchAllTransactions() {
-    // In a real implementation, you might need to fetch multiple pages
-    // This is a simplified version that fetches a large limit
+    let allTransactions = [];
+    let skip = 0;
+    let limit = 100; // Initial limit (first fetch size)
+    
     try {
-      return await getTransactions(this.walletId, 0, 1000);
+      // Fetch the first batch of transactions
+      let response = await getTransactions(this.walletId, skip, limit);
+      allTransactions = allTransactions.concat(response.data);
+  
+      // Check if there are more records to fetch
+      let totalRecords = response.totalRecords;
+      
+      // If there are more than 100 records, keep fetching
+      while ((skip + limit) < totalRecords) {
+        skip += limit;
+        let remainingRecords = totalRecords - skip;
+        if (remainingRecords <= 0) break;
+        let limit = remainingRecords < limit ? remainingRecords : limit;
+  
+        // Fetch the next batch based on the updated skip and limit
+        response = await getTransactions(this.walletId, skip, currentLimit);
+        allTransactions = allTransactions.concat(response.data);
+      }
+  
+      return { data: allTransactions, totalRecords };
     } catch (error) {
-      throw new Error('Failed to fetch transactions: ' + error.message);
+      this.showStatus('Failed to fetch transactions: ' + (error.message || 'Unknown error'), 'danger');
     }
   }
+  
+  
 
   generateAndDownloadCSV(transactions) {
     // Define CSV headers

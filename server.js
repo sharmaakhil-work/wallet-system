@@ -27,9 +27,6 @@ app.use(express.urlencoded({ extended: false }));
 // Serve static frontend files
 app.use(express.static(path.join(__dirname, "views")));
 
-app.get("/home", (req, res) => {
-  res.sendFile("views/index.html", { root: "./" });
-});
 
 // Routes
 app.use('/', routes);
