@@ -2,6 +2,7 @@ const express = require('express');
 const dotenv = require('dotenv');
 const cors = require('cors');
 // const limiter = require("./middlewares/rateLimiter");
+const path = require("path");
 const helmet = require('helmet');
 const { connectDB } = require('./config/db');
 const routes = require('./routes/walletRoutes');
@@ -18,10 +19,17 @@ const app = express();
 
 // Middleware
 // app.use(limiter);
-app.use(helmet());
+// app.use(helmet());
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+
+// Serve static frontend files
+app.use(express.static(path.join(__dirname, "views")));
+
+app.get("/home", (req, res) => {
+  res.sendFile("views/index.html", { root: "./" });
+});
 
 // Routes
 app.use('/', routes);
