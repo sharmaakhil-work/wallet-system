@@ -22,7 +22,7 @@ describe("Transaction API Tests", () => {
       .post(`/transact/${walletId}`)
       .send({ amount: 50, description: "Deposit" });
 
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(201);
     expect(response.body).toHaveProperty("transactionId");
     expect(response.body.balance).toBe(550);
   });
@@ -32,7 +32,7 @@ describe("Transaction API Tests", () => {
       .post(`/transact/${walletId}`)
       .send({ amount: -100, description: "Withdrawal" });
 
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(201);
     expect(response.body).toHaveProperty("transactionId");
     expect(response.body.balance).toBe(450);
   });

@@ -16,7 +16,7 @@ const transact = async (req, res) => {
     if (transactionData.error) {
       return res.status(transactionData.status).json({ message: transactionData.message });
     }
-    res.status(200).json(transactionData);
+    res.status(201).json(transactionData);
   } catch (error) {
     res.status(500).json({ message: "Transaction failed", error: error.message });
   }

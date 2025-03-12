@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!walletId) {
     // Redirect if no wallet is found
-    window.location.href = 'index.html';
+    window.location.href = 'home';
     return;
   }
 

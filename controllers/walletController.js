@@ -14,7 +14,7 @@ const setupWallet = async (req, res) => {
   //Calling the service for execution of business logic
   try {
     const walletData = await walletService.createWallet(req.body);
-    res.status(200).json(walletData);
+    res.status(201).json(walletData);
   } catch (error) {
     res.status(500).json({ message: "Wallet setup failed", error: error.message });
   }

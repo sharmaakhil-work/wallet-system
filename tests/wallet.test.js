@@ -14,7 +14,7 @@ describe("Wallet API Tests", () => {
       .post("/setup")
       .send({ name: "John Doe", balance: 100 });
 
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(201);
     expect(response.body).toHaveProperty("id");
     expect(response.body.balance).toBe(100);
     walletId = response.body.id;

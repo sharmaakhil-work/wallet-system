@@ -13,7 +13,7 @@ describe("Transaction Rate Limiter Test", () => {
     walletId = walletResponse.body.id; // Use this wallet for transactions
   });
 
-  test("Should allow 1000 transactions but block the 1001st", async () => {
+  test("Should allow 100 transactions but block the 101st", async () => {
     let lastResponse;
 
     for (let i = 0; i < 100; i++) {
@@ -21,7 +21,7 @@ describe("Transaction Rate Limiter Test", () => {
         .post(`/transact/${walletId}`)
         .send({ amount: 1, description: "Test Transaction" });
 
-      expect(lastResponse.status).toBe(200); // Ensure first 1000 requests succeed
+      expect(lastResponse.status).toBe(201); // Ensure first 1000 requests succeed
     }
 
     // 101st request should be blocked
