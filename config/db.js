@@ -1,22 +1,15 @@
 const mongoose = require('mongoose');
+const Wallet = require('../models/wallet');
+const Transaction = require('../models/transaction');
 
-const connectDB = async () => {
-  try {
-    const conn = await mongoose.connect(process.env.MONGO_URI, {
-      maxPoolSize: 50, //Allows 50 concurrent db connections 
-    });
+const connectDB = async (uri = process.env.MONGO_URI, options = {}) => {
+  const conn = await mongoose.connect(uri, { maxPoolSize: 50, ...options });
 
-    console.log(`MongoDB Connected: ${conn.connection.host}`);
-  } catch (error) {
-    console.error(`Error: ${error.message}`);
-    process.exit(1);
-  }
+  // Wait for the indexes: the unique idempotency index must exist before the first request.
+  await Promise.all([Wallet.init(), Transaction.init()]);
+  return conn;
 };
 
-// Function to close the DB connection (needed for Jest cleanup)
-const closeDB = async () => {
-  await mongoose.connection.close();
-  console.log("MongoDB Disconnected");
-};
+const closeDB = () => mongoose.connection.close();
 
 module.exports = { connectDB, closeDB };

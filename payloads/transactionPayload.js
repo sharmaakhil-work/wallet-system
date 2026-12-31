@@ -1,26 +1,27 @@
+const { fromPaise } = require('../utils/money');
+
+const typeName = (type) => (type === 1 ? 'CREDIT' : 'DEBIT');
+
 // Format single transaction response
-const formatTransactionResponse = (wallet, transaction) => {
-  return {
-    balance: wallet.balance,
-    transactionId: transaction._id,
-    amount: transaction.amount,
-    description: transaction.description,
-    type: transaction.type === 1 ? "CREDIT" : "DEBIT",
-    date: transaction.date,
-  };
-};
+const formatTransactionResponse = (transaction) => ({
+  balance: fromPaise(transaction.balancePaise),
+  transactionId: transaction._id,
+  amount: fromPaise(transaction.amountPaise),
+  description: transaction.description,
+  type: typeName(transaction.type),
+  date: transaction.date,
+});
 
 // Format multiple transactions response
-const formatTransactionsList = (transactions) => {
-  return transactions.map(transaction => ({
+const formatTransactionsList = (transactions) =>
+  transactions.map((transaction) => ({
     id: transaction._id,
     walletId: transaction.walletId,
-    amount: transaction.amount,
-    balance: transaction.balance,
+    amount: fromPaise(transaction.amountPaise),
+    balance: fromPaise(transaction.balancePaise),
     description: transaction.description,
     date: transaction.date,
-    type: transaction.type === 1 ? "CREDIT" : "DEBIT"
+    type: typeName(transaction.type),
   }));
-};
 
 module.exports = { formatTransactionResponse, formatTransactionsList };

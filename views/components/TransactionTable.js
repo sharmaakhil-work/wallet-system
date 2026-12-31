@@ -22,7 +22,9 @@ class TransactionTable {
       const transactions = await getTransactions(
         this.walletId, 
         skip, 
-        this.pageSize
+        this.pageSize,
+        this.sortField,
+        this.sortDirection
       );
       this.transactions = transactions["data"];
       this.renderTable();
@@ -106,9 +108,6 @@ class TransactionTable {
       return;
     }
 
-    // Sort transactions if needed
-    this.sortTransactions();
-    
     const rows = this.transactions.map(transaction => {
       const date = new Date(transaction.date);
       const formattedDate = formatDate(date);
@@ -116,7 +115,7 @@ class TransactionTable {
       
       const isCredit = transaction.type === 'CREDIT';
       const amountClass = isCredit ? 'text-success' : 'text-danger';
-      const amountSign = isCredit ? '+' : ''; // Debit already has a negative sign
+      const amountSign = isCredit ? '+' : '−';
       
       return `
         <tr>
@@ -127,7 +126,7 @@ class TransactionTable {
           <td class="align-middle">
             <span class="badge ${isCredit ? 'bg-success' : 'bg-danger'}">${transaction.type}</span>
           </td>
-          <td class="align-middle">${transaction.description || 'N/A'}</td>
+          <td class="align-middle">${escapeHtml(transaction.description || 'N/A')}</td>
           <td class="${amountClass} align-middle">${amountSign}${formatCurrency(transaction.amount)}</td>
           <td class="align-middle">${formatCurrency(transaction.balance)}</td>
         </tr>
@@ -200,8 +199,9 @@ class TransactionTable {
       this.sortDirection = 'asc';
     }
     
-    // Re-render the table with the new sort
-    this.renderTable();
+    // Sort on the server, so the order covers every page and not just this one
+    this.currentPage = 1;
+    this.loadTransactions();
     
     // Update sort button icons
     const sortButtons = this.container.querySelectorAll('.sort-btn');
@@ -219,25 +219,6 @@ class TransactionTable {
     });
   }
 
-  sortTransactions() {
-    this.transactions.sort((a, b) => {
-      let valueA, valueB;
-      
-      if (this.sortField === 'date') {
-        valueA = new Date(a.date).getTime();
-        valueB = new Date(b.date).getTime();
-      } else if (this.sortField === 'amount') {
-        valueA = a.amount;
-        valueB = b.amount;
-      } else {
-        return 0;
-      }
-      
-      const direction = this.sortDirection === 'asc' ? 1 : -1;
-      return (valueA - valueB) * direction;
-    });
-  }
-
   showError(message) {
     const tbody = document.getElementById('transactions-tbody');
     if (tbody) {
@@ -245,7 +226,7 @@ class TransactionTable {
         <tr>
           <td colspan="5">
             <div class="alert alert-danger" role="alert">
-              ${message}
+              ${escapeHtml(message)}
             </div>
           </td>
         </tr>

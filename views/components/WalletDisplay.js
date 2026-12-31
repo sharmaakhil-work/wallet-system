@@ -30,13 +30,12 @@ class WalletDisplay {
     const createdDate = new Date(wallet.date);
     const formattedDate = formatDate(createdDate);
     
-    // Format the balance to 4 decimal places
     const formattedBalance = formatCurrency(wallet.balance);
 
     this.container.innerHTML = `
       <div class="row align-items-center">
         <div class="col-md-6">
-          <h2>${wallet.name}</h2>
+          <h2>${escapeHtml(wallet.name)}</h2>
           <p class="text-muted mb-0">Created on ${formattedDate}</p>
           <p class="text-muted">Wallet ID: ${wallet.id}</p>
         </div>
@@ -51,9 +50,13 @@ class WalletDisplay {
   showError(message) {
     this.container.innerHTML = `
       <div class="alert alert-danger" role="alert">
-        ${message}
-        <button type="button" class="btn btn-outline-danger btn-sm ms-3" onclick="localStorage.removeItem('walletId'); window.location.reload();">Reset Wallet</button>
+        ${escapeHtml(message)}
+        <button type="button" class="btn btn-outline-danger btn-sm ms-3">Reset Wallet</button>
       </div>
     `;
+    this.container.querySelector('button').addEventListener('click', () => {
+      localStorage.removeItem('walletId');
+      window.location.reload();
+    });
   }
 }

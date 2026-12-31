@@ -2,13 +2,25 @@
  * Utility functions for the Wallet System
  */
 
+const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+
 /**
- * Format a currency value to 4 decimal places
+ * Format an amount as rupees, e.g. ₹1,00,000.50
  * @param {number} value - The value to format
  * @returns {string} - Formatted currency string
  */
 function formatCurrency(value) {
-  return parseFloat(value).toFixed(4);
+  return rupees.format(value);
+}
+
+/**
+ * Escape user-entered text before placing it in an HTML template
+ * @param {string} value - Text to escape
+ * @returns {string} - Text that is safe inside HTML
+ */
+function escapeHtml(value) {
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(value).replace(/[&<>"']/g, (character) => entities[character]);
 }
 
 /**
@@ -37,20 +49,4 @@ function handleApiError(error) {
   }
   
   return 'An unexpected error occurred. Please try again.';
-}
-
-/**
- * Validate decimal precision to ensure it's up to 4 decimal places
- * @param {number} value - Value to validate
- * @returns {boolean} - True if valid, false otherwise
- */
-function validateDecimalPrecision(value) {
-  const stringValue = value.toString();
-  const decimalParts = stringValue.split('.');
-  
-  if (decimalParts.length > 1) {
-    return decimalParts[1].length <= 4;
-  }
-  
-  return true;
 }

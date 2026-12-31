@@ -1,13 +1,9 @@
 const request = require("supertest");
-const app = require("../server");
+const app = require("../app");
 const mongoose = require("mongoose");
 
 describe("Wallet API Tests", () => {
   let walletId,nonExistentId;
-
-  afterAll(async () => {
-    await mongoose.connection.close();
-  });
 
   test("POST /setup → should create a new wallet", async () => {
     const response = await request(app)
@@ -44,9 +40,16 @@ describe("Wallet API Tests", () => {
     expect(response.status).toBe(400);
   });
 
-  // test("GET /wallet/:id → should return 404 for non-existent wallet", async () => {
-  //   const response = await request(app).get(`/wallet/${nonExistentId}`);
+  test("GET /wallet/:id → should return 404 for non-existent wallet", async () => {
+    const response = await request(app).get(`/wallet/${nonExistentId}`);
 
-  //   expect(response.status).toBe(404);
-  // });
+    expect(response.status).toBe(404);
+  });
+
+  test("POST /setup → should reject a negative balance", async () => {
+    const response = await request(app).post("/setup").send({ name: "Debt", balance: -1 });
+
+    expect(response.status).toBe(400);
+    expect(response.body.errors[0].msg).toBe("Balance cannot be negative");
+  });
 });

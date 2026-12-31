@@ -1,49 +1,35 @@
-const Wallet = require("../models/wallet");
-const Transaction = require("../models/transaction");
-const mongoose = require("mongoose");
-const { formatWalletResponse } = require("../payloads/walletPayload");
+const mongoose = require('mongoose');
+const Wallet = require('../models/wallet');
+const Transaction = require('../models/transaction');
+const HttpError = require('../utils/httpError');
+const { formatWalletResponse } = require('../payloads/walletPayload');
 
-// Create a new wallet and an initial transaction
-const createWallet = async ({ name, balance = 0 }) => {
-  const parsedBalance = parseFloat(parseFloat(balance).toFixed(4));
-
+// Creates a wallet and records its opening balance as the first transaction.
+const createWallet = async ({ name, balancePaise }) => {
   const session = await mongoose.startSession();
-  session.startTransaction();
 
   try {
-    const wallet = await Wallet.create([{ name, balance: parsedBalance }], { session });
-
-    const transaction = await Transaction.create(
-      [{
-        walletId: wallet[0]._id,
-        amount: parsedBalance,
-        balance: parsedBalance,
-        description: "Setup",
+    return await session.withTransaction(async () => {
+      const [wallet] = await Wallet.create([{ name, balancePaise }], { session });
+      const [transaction] = await Transaction.create([{
+        walletId: wallet._id,
+        amountPaise: balancePaise,
+        balancePaise,
+        description: 'Setup',
         type: 1,
-        date: new Date(),
-      }],
-      { session }
-    );
+      }], { session });
 
-    await session.commitTransaction();
-    session.endSession();
-
-    return formatWalletResponse(wallet[0], transaction[0]); // Call walletPayload for formatting
-  } catch (error) {
-    await session.abortTransaction();
-    session.endSession();
-    throw new Error(error.message);
+      return formatWalletResponse(wallet, transaction);
+    });
+  } finally {
+    await session.endSession();
   }
 };
 
-// Get wallet by ID
 const getWalletById = async (walletId) => {
   const wallet = await Wallet.findById(walletId);
-  if (!wallet) return null;
-  return formatWalletResponse(wallet); // Format using walletPayload
+  if (!wallet) throw new HttpError(404, 'Wallet not found');
+  return formatWalletResponse(wallet);
 };
 
-module.exports = {
-  createWallet,
-  getWalletById,
-};
+module.exports = { createWallet, getWalletById };

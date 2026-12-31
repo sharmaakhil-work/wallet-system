@@ -1,16 +1,17 @@
 {
   "name": "wallet-system",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
-    "test": "jest --runInBand --detectOpenHandles --forceExit",
+    "test": "jest --runInBand",
     "dev": "nodemon server.js",
+    "demo": "node scripts/demo.js",
     "start": "node server.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "Wallet API with integer money, idempotent transactions and overdraft-safe concurrent debits",
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
@@ -18,8 +19,7 @@
     "express-rate-limit": "^7.5.0",
     "express-validator": "^7.2.1",
     "helmet": "^8.0.0",
-    "mongoose": "^8.12.1",
-    "path": "^0.12.7"
+    "mongoose": "^8.12.1"
   },
   "devDependencies": {
     "jest": "^29.7.0",
@@ -28,8 +28,11 @@
     "supertest": "^7.0.0"
   },
   "jest": {
+    "globalSetup": "<rootDir>/tests/globalSetup.js",
+    "globalTeardown": "<rootDir>/tests/globalTeardown.js",
     "setupFilesAfterEnv": [
       "<rootDir>/tests/setupTests.js"
-    ]
+    ],
+    "testTimeout": 30000
   }
 }

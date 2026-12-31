@@ -1,217 +1,124 @@
-# 🏦 Wallet System Application
+# Wallet System
 
+A wallet service with a small web UI: create a wallet, credit and debit it, browse and sort the history, export it as CSV. Built with Node.js, Express and MongoDB.
 
+The interesting part is what it does when things go wrong:
 
-A **full-stack wallet management system** that allows users to create wallets, perform transactions (credit/debit), and export transaction history. Built with **Node.js, Express, MongoDB**, and a **Bootstrap-based frontend**.
+- **Money is exact.** Amounts are stored as integer paise. Rupee decimals are parsed from their text, never multiplied as floats, so `0.1 + 0.2` is `0.3`.
+- **A wallet cannot be overdrawn.** The balance check is part of the update itself. Fire 30 debits of ₹100 at a ₹1,000 wallet at the same time and exactly 10 succeed.
+- **A retry never charges twice.** Send an `Idempotency-Key` with a credit or debit. Repeating the request returns the first result, even when 20 copies arrive together.
+- **The ledger always adds up.** The balance and its transaction record are written in one database transaction.
 
+| Wallet | Transactions |
+|---|---|
+| ![Wallet page with balance and transaction form](docs/wallet.jpg) | ![Transaction history table](docs/transactions.jpg) |
 
+## Run it
 
-## **📸 Screenshots**
-| **Wallet Setup** | **Transactions Page** | **Export CSV Progress** |
-|-----------------|----------------------|------------------------|
-| <img width="1792" alt="Screenshot 2025-03-11 at 1 01 40 AM" src="https://github.com/user-attachments/assets/46039288-09f7-41d9-846b-90eb8150a127" /> | <img width="1792" alt="Screenshot 2025-03-11 at 1 01 20 AM" src="https://github.com/user-attachments/assets/7a7f8e9c-902a-4a49-8855-4bd89903da04" /> | <img width="1792" alt="Screenshot 2025-03-11 at 1 01 15 AM" src="https://github.com/user-attachments/assets/f038871c-bfc5-45c5-9515-09df5e08f839" /> |
-
-
-
-## **🛠 Features**
-✅ **Wallet Creation** – Create and manage wallets with an initial balance.  
-✅ **Transactions (Credit/Debit)** – Perform transactions securely with validation.  
-✅ **Transaction History** – View all wallet transactions with sorting & filtering.  
-✅ **CSV Export** – Export all transactions.  
-✅ **RESTful API** – Fully structured API with endpoints for transactions and wallets.  
-
-
-
-## **📂 Folder Structure **
-
-```
-wallet-system/
-├── config/ # Database and environment config 
-├── controllers/ # API request handlers 
-├── middlewares/ # Rate limiters to prevent from DOS
-├── models/ # Mongoose models 
-├── paylods/ # Building entities for response
-├── routes/ # API routes 
-├── services/ # Business logic 
-│── views/ # Frontend UI components 
-│ ├── components/ # Reusable UI components 
-│ ├── css/ # Reusable UI components 
-│ ├── helpers/ # Reusable methods to perform common repetitive tasks
-│ ├── index.html # Wallet setup page HTML 
-│ ├── index.js # Wallet setup page javascript
-│ ├── transactions.html # Transactions page HTML
-│ ├── transactions.js # Transactions page javascript 
-│── README.md # Project documentation 
-│── package.json # Dependencies and scripts
-├── server.js # Main server file
-```
-
----
-
-## **🚀 Installation & Setup**
-### **1️⃣ Clone the Repository**
+No database needed. This starts the app with an in-memory MongoDB (the first run downloads a MongoDB binary):
 
 ```sh
-git clone https://github.com/your-username/wallet-system.git
+git clone https://github.com/sharmaakhil-work/wallet-system.git
 cd wallet-system
-
-2️⃣ **Install Dependencies**
-sh
-Copy
-Edit
 npm install
-3️⃣ **Set Up Environment Variables**
-Create a .env file in the root directory and add:
-
-ini
-Copy
-Edit
-PORT=5000
-MONGO_URI=mongodb+srv://your-mongodb-uri
-
-4️⃣ **Start the Server**
-sh
-Copy
-Edit
-node server.js
+npm run demo      # http://localhost:5000
 ```
 
+To use your own MongoDB, copy `.env.example` to `.env`, set `MONGO_URI` and run `npm start`. It must be a replica set, because transactions need one. Atlas clusters already are.
 
-Your application will now be running at:
-👉 http://localhost:5000
+On macOS, AirPlay Receiver may hold port 5000. Use `PORT=5050 npm run demo` instead.
 
+## Tests
 
+```sh
+npm test
+```
 
+The tests run against a real single-node MongoDB replica set, not mocks. `tests/moneySafety.test.js` covers parallel debits, parallel credits, duplicate keys and rounding.
 
-## 📌 API Endpoints
+## How a transaction works
 
-### 🏦 Wallet Management
+1. Look up the idempotency key. If it was already used for the same request, return that result. If it was used for a different one, answer `422`.
+2. Update the wallet with one conditional write: subtract the amount only where the balance is large enough.
+3. Insert the transaction record with the resulting balance.
 
+All three steps run in one MongoDB transaction. If two requests hit the same wallet at once, MongoDB rejects one and the driver runs it again from step 1, so it sees the other's result. A unique index on `(walletId, idempotencyKey)` is the last line of defence.
 
+A debit that fails for insufficient balance is not recorded, so the same key can be tried again later.
 
-#### 🔹 Create a New Wallet
+## API
 
+Amounts are in rupees with at most 2 decimal places.
 
-**Endpoint:**  
-
-`POST /setup`
-
-**Request Body:**
+### `POST /setup`
 
 ```json
-{
-  "name": "John Doe",
-  "balance": 1000,
-}
+{ "name": "Household", "balance": 1000 }
 ```
-**Response:**
+
+`201`
 
 ```json
 {
   "id": "67cf46733ed311d4f4a5c0ba",
   "balance": 1000,
-  "name": "John Doe",
+  "name": "Household",
   "date": "2025-03-10T20:07:15.693Z",
   "transactionId": "67cf46733ed311d4f4a5c0bc"
 }
 ```
-## **📸 Screenshots**
 
-<img width="1000" alt="Screenshot 2025-03-11 at 1 39 49 AM" src="https://github.com/user-attachments/assets/04d20484-296f-4872-8756-190e52e6cabb" />
+### `GET /wallet/:id`
 
+Returns the wallet, in the same shape without `transactionId`.
 
+### `POST /transact/:walletId`
 
+A positive amount is a credit, a negative one is a debit. The `Idempotency-Key` header is optional: 8 to 64 letters, digits, hyphens or underscores.
 
-#### 🔹 Get Wallet
+```sh
+curl -X POST http://localhost:5000/transact/67cf46733ed311d4f4a5c0ba \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: order-1042-payment' \
+  -d '{"amount": -200.50, "description": "Groceries"}'
+```
 
-
-**Endpoint:**  
-
-`GET /wallets/:walletId`
-
-**Response:**
+`201`
 
 ```json
 {
-    "id": "67cf48cc3ed311d4f4a5c0c2",
-    "balance": 1000,
-    "name": "John Doe",
-    "date": "2025-03-10T20:17:16.622Z"
+  "balance": 799.5,
+  "transactionId": "67cf48cc3ed311d4f4a5c0c2",
+  "amount": 200.5,
+  "description": "Groceries",
+  "type": "DEBIT",
+  "date": "2025-03-11T12:00:00.000Z"
 }
 ```
 
+A replayed response also carries the header `Idempotent-Replayed: true`.
 
-## **📸 Screenshots**
+| Status | Meaning |
+|---|---|
+| `400` | Invalid input, or insufficient balance |
+| `404` | Wallet not found |
+| `422` | The key was already used for a different transaction |
+| `429` | More than 100 transactions on one wallet in 15 minutes |
 
-<img width="1357" alt="Screenshot 2025-03-11 at 1 47 59 AM" src="https://github.com/user-attachments/assets/dd067a6f-98b6-4368-9bae-9126c8d24ae3" />
+### `GET /transactions`
 
+| Query | Values | Default |
+|---|---|---|
+| `walletId` | required | |
+| `skip` | 0 or more | `0` |
+| `limit` | 1 to 100 | `10` |
+| `sort_by` | `date`, `amount` | `date` |
+| `sort_order` | `asc`, `desc` | `desc` |
 
----
+Returns `{ "data": [...], "totalRecords": 50 }`.
 
-### 💰 Transaction Management
+## Limits
 
-
-#### 🔹 Add a Transaction
-
-
-
-**Endpoint:** 
-
-`POST /transact/:walletId`
-
-**Request Body:**
-
-```json
-{
-  "amount": 200.50,
-  "description": "Payment Received"
-}
-```
-**Response:**
-
-```json
-{
-  "transactionId": "txn456",
-  "walletId": "wallet123",
-  "amount": 200.50,
-  "balance": 700.75,
-  "description": "Payment Received",
-  "date": "2025-03-11T12:00:00Z"
-}
-```
-
-## **📸 Screenshots**
-
-<img width="1352" alt="Screenshot 2025-03-11 at 1 51 15 AM" src="https://github.com/user-attachments/assets/6d7bde8f-ac0e-476c-aefe-511dd9fa0437" />
-
-
-
-#### 🔹 Fetch All Transactions (Paginated)
-**Endpoint:**  
-`/transactions?skip=0&walletId=67ccd4be09ebfb99598de92d&limit=10&sort_by=amount&sort_order=desc`
-
-**Response:**
-```json
-{
-  "totalRecords": 50,
-  "transactions": [
-    {
-      "transactionId": "txn456",
-      "amount": 200.50,
-      "balance": 700.75,
-      "description": "Payment Received",
-      "date": "2025-03-11T12:00:00Z"
-    },
-    {
-      "transactionId": "txn457",
-      "amount": -50.00,
-      "balance": 650.75,
-      "description": "Shopping",
-      "date": "2025-03-10T15:30:00Z"
-    }
-  ]
-}
-```
-## **📸 Screenshots**
-<img width="1000" alt="Screenshot 2025-03-11 at 1 42 12 AM" src="https://github.com/user-attachments/assets/dbb816f2-0986-4aad-b1da-798f18bea9f9" />
-
+- There is no authentication. Anyone with a wallet ID can use that wallet.
+- The rate limiter counts in memory, so each server process has its own count.
+- Wallets created before amounts moved to paise are not migrated.

@@ -33,7 +33,7 @@ async function setupWallet(name, balance = 0) {
     
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || `Error: ${response.status} ${response.statusText}`);
+      throw new Error(errorData.message || errorData.errors?.[0]?.msg || `Error: ${response.status} ${response.statusText}`);
     }
     
     return await response.json();
@@ -48,15 +48,17 @@ async function setupWallet(name, balance = 0) {
  * @param {string} walletId - Wallet ID
  * @param {number} amount - Transaction amount (positive for credit, negative for debit)
  * @param {string} description - Transaction description
+ * @param {string} idempotencyKey - Same key on a retry, so the money moves only once
  * @returns {Promise} - Promise with the updated balance and transaction
  */
 
-async function transact(walletId, amount, description) {
+async function transact(walletId, amount, description, idempotencyKey) {
   try {
     const response = await fetch(`${API_ENDPOINTS.TRANSACT}/${walletId}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Idempotency-Key': idempotencyKey,
       },
       body: JSON.stringify({
         amount,
@@ -66,7 +68,7 @@ async function transact(walletId, amount, description) {
     
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || `Error: ${response.status} ${response.statusText}`);
+      throw new Error(errorData.message || errorData.errors?.[0]?.msg || `Error: ${response.status} ${response.statusText}`);
     }
     
     return await response.json();
@@ -81,20 +83,24 @@ async function transact(walletId, amount, description) {
  * @param {string} walletId - Wallet ID
  * @param {number} skip - Number of transactions to skip (for pagination)
  * @param {number} limit - Maximum number of transactions to return
+ * @param {string} sortBy - 'date' or 'amount'
+ * @param {string} sortOrder - 'asc' or 'desc'
  * @returns {Promise} - Promise with array of transactions
  */
-async function getTransactions(walletId, skip = 0, limit = 10) {
+async function getTransactions(walletId, skip = 0, limit = 10, sortBy = 'date', sortOrder = 'desc') {
   try {
     const url = new URL(API_ENDPOINTS.TRANSACTIONS, window.location.origin);
     url.searchParams.append('walletId', walletId);
     url.searchParams.append('skip', skip);
     url.searchParams.append('limit', limit);
+    url.searchParams.append('sort_by', sortBy);
+    url.searchParams.append('sort_order', sortOrder);
     
     const response = await fetch(url);
     
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || `Error: ${response.status} ${response.statusText}`);
+      throw new Error(errorData.message || errorData.errors?.[0]?.msg || `Error: ${response.status} ${response.statusText}`);
     }
     
     return await response.json();
@@ -115,7 +121,7 @@ async function getWallet(walletId) {
     
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || `Error: ${response.status} ${response.statusText}`);
+      throw new Error(errorData.message || errorData.errors?.[0]?.msg || `Error: ${response.status} ${response.statusText}`);
     }
     
     return await response.json();

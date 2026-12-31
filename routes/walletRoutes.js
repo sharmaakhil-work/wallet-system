@@ -1,5 +1,7 @@
 const express = require('express');
+const path = require('path');
 const router = express.Router();
+const views = path.join(__dirname, '../views');
 const walletController = require('../controllers/walletController');
 const transactionController = require('../controllers/transactionController');
 const walletParamValidator = require('../validators/walletParamValidator');
@@ -38,11 +40,11 @@ router.get(
 );
 
 router.get("/home", (req, res) => {
-  res.sendFile("views/index.html", { root: "./" });
+  res.sendFile("index.html", { root: views });
 })
 
 router.get("/transaction-history", (req, res) => {
-  res.sendFile("views/transactions.html", { root: "./" });
+  res.sendFile("transactions.html", { root: views });
 })
 
 module.exports = router;

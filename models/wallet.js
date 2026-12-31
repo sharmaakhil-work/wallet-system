@@ -6,29 +6,16 @@ const walletSchema = new mongoose.Schema({
     required: [true, 'Wallet name is required'],
     trim: true,
   },
-  balance: {
+  balancePaise: {
     type: Number,
-    required: [true, 'Balance is required'],
-    default: 0,
-    get: (v) => parseFloat(v.toFixed(4)),
-    set: (v) => parseFloat(parseFloat(v).toFixed(4)),
+    required: true,
+    min: 0,
+    validate: { validator: Number.isSafeInteger, message: 'Balance must be whole paise' },
   },
   date: {
     type: Date,
     default: Date.now,
   },
-}, {
-  timestamps: true,
-  toJSON: { getters: true },
-  toObject: { getters: true },
-});
+}, { timestamps: true });
 
-// Make sure balance always has 4 decimal places precision
-walletSchema.methods.setBalance = function(value) {
-  this.balance = parseFloat(parseFloat(value).toFixed(4));
-  return this.balance;
-};
-
-const Wallet = mongoose.model('Wallet', walletSchema);
-
-module.exports = Wallet;
+module.exports = mongoose.model('Wallet', walletSchema);

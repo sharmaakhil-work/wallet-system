@@ -1,5 +1,14 @@
-const { closeDB } = require("../config/db");
+const path = require('path');
+const mongoose = require('mongoose');
+const { connectDB, closeDB } = require('../config/db');
+
+// Each test file gets its own database.
+beforeAll(async () => {
+  const dbName = path.basename(expect.getState().testPath, '.test.js');
+  await connectDB(process.env.TEST_MONGO_URI, { dbName });
+});
 
 afterAll(async () => {
-  await closeDB(); // Ensures MongoDB is closed after all tests finish
+  await mongoose.connection.dropDatabase();
+  await closeDB();
 });

@@ -1,6 +1,5 @@
 const request = require("supertest");
-const app = require("../server");
-const mongoose = require("mongoose");
+const app = require("../app");
 
 describe("Transaction API Tests", () => {
   let walletId;
@@ -11,10 +10,6 @@ describe("Transaction API Tests", () => {
       .send({ name: "Alice", balance: 500 });
 
     walletId = walletResponse.body.id;
-  });
-
-  afterAll(async () => {
-    await mongoose.connection.close();
   });
 
   test("POST /transact/:walletId → should process a credit transaction", async () => {

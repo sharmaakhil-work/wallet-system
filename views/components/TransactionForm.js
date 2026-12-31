@@ -3,8 +3,15 @@ class TransactionForm {
     this.container = document.getElementById(containerId);
     this.walletId = walletId;
     this.onTransactionComplete = onTransactionComplete;
+    this.renewKey();
     this.render();
     this.attachEventListeners();
+  }
+
+  // One key per transaction the user means to make. Pressing submit again after a
+  // timeout reuses it; changing the form or succeeding starts a new one.
+  renewKey() {
+    this.idempotencyKey = crypto.randomUUID();
   }
 
   render() {
@@ -12,12 +19,12 @@ class TransactionForm {
       <form id="transaction-form">
         <div class="mb-3">
           <label for="transaction-amount" class="form-label">Amount</label>
-          <input type="number" class="form-control" id="transaction-amount" step="0.0001" required min="0.0001">
-          <div class="form-text">Amount can have up to 4 decimal places.</div>
+          <input type="number" class="form-control" id="transaction-amount" step="0.01" required min="0.01">
+          <div class="form-text">In rupees, up to 2 decimal places.</div>
         </div>
         <div class="mb-3">
           <label for="transaction-description" class="form-label">Description</label>
-          <input type="text" class="form-control" id="transaction-description">
+          <input type="text" class="form-control" id="transaction-description" maxlength="200">
         </div>
         <div class="mb-3">
           <label class="form-label d-block">Transaction Type</label>
@@ -40,6 +47,8 @@ class TransactionForm {
   attachEventListeners() {
     const form = document.getElementById('transaction-form');
     
+    form.addEventListener('input', () => this.renewKey());
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       
@@ -52,18 +61,18 @@ class TransactionForm {
       const transactionType = document.querySelector('input[name="transaction-type"]:checked').value;
       
       // Get the amount and adjust sign based on transaction type
-      let amount = parseFloat(parseFloat(amountInput.value).toFixed(4));
+      let amount = Number(amountInput.value);
       if (transactionType === 'debit') {
         amount = -amount;
       }
       
       try {
-        const response = await transact(this.walletId, amount, description);
+        const response = await transact(this.walletId, amount, description, this.idempotencyKey);
         if (response && response.balance !== undefined) {
           this.showSuccess(`Transaction successful! New balance: ${formatCurrency(response.balance)}`);
-          debugger
           // Reset form
           form.reset();
+          this.renewKey();
           
           // Call callback to update wallet display
           if (this.onTransactionComplete) {

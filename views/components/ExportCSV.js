@@ -29,13 +29,13 @@ class ExportCSV {
         // Get all transactions - we'll need to fetch all pages
         const allTransactions = await this.fetchAllTransactions();
         
-        if (allTransactions["data"] === 0) {
+        if (allTransactions.length === 0) {
           this.showStatus('No transactions to export.', 'warning');
           return;
         }
         
         // Generate and download CSV
-        this.generateAndDownloadCSV(allTransactions["data"]);
+        this.generateAndDownloadCSV(allTransactions);
         this.showStatus('CSV file downloaded successfully!', 'success');
       } catch (error) {
         this.showStatus('Failed to export transactions: ' + (error.message || 'Unknown error'), 'danger');
@@ -47,37 +47,27 @@ class ExportCSV {
   }
 
   async fetchAllTransactions() {
-    let allTransactions = [];
-    let skip = 0;
-    let limit = 100; // Initial limit (first fetch size)
-    
-    try {
-      // Fetch the first batch of transactions
-      let response = await getTransactions(this.walletId, skip, limit);
-      allTransactions = allTransactions.concat(response.data);
-  
-      // Check if there are more records to fetch
-      let totalRecords = response.totalRecords;
-      
-      // If there are more than 100 records, keep fetching
-      while ((skip + limit) < totalRecords) {
-        skip += limit;
-        let remainingRecords = totalRecords - skip;
-        if (remainingRecords <= 0) break;
-        limit = remainingRecords < limit ? remainingRecords : limit;
-  
-        // Fetch the next batch based on the updated skip and limit
-        response = await getTransactions(this.walletId, skip, limit);
-        allTransactions = allTransactions.concat(response.data);
-      }
-  
-      return { data: allTransactions, totalRecords };
-    } catch (error) {
-      this.showStatus('Failed to fetch transactions: ' + (error.message || 'Unknown error'), 'danger');
-    }
+    const limit = 100; // Largest page the API allows
+    const all = [];
+    let totalRecords;
+
+    // Oldest first: transactions made during the export land after the pages already read
+    do {
+      const page = await getTransactions(this.walletId, all.length, limit, 'date', 'asc');
+      all.push(...page.data);
+      totalRecords = page.data.length ? page.totalRecords : all.length;
+    } while (all.length < totalRecords);
+
+    return all;
   }
-  
-  
+
+  // Quotes a cell. A leading quote mark on text such as "=SUM(A1)" stops
+  // spreadsheet apps from running it as a formula.
+  csvCell(value) {
+    const text = String(value);
+    const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+    return `"${safe.replace(/"/g, '""')}"`;
+  }
 
   generateAndDownloadCSV(transactions) {
     // Define CSV headers
@@ -92,15 +82,15 @@ class ExportCSV {
         date.toLocaleTimeString(),
         t.type,
         t.description || '',
-        t.amount.toFixed(4),
-        t.balance.toFixed(4)
+        t.amount.toFixed(2),
+        t.balance.toFixed(2)
       ];
     });
     
     // Combine headers and rows
     const csvContent = [
       headers.join(','),
-      ...rows.map(row => row.join(','))
+      ...rows.map(row => row.map(value => this.csvCell(value)).join(','))
     ].join('\n');
     
     // Create a blob and download link
