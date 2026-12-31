@@ -32,7 +32,7 @@ const moveBalance = async (walletId, amountPaise, session) => {
   const wallet = await Wallet.findOneAndUpdate(
     { _id: walletId, balancePaise: allowed },
     { $inc: { balancePaise: amountPaise } },
-    { new: true, session }
+    { returnDocument: 'after', session }
   );
   if (wallet) return wallet;
 

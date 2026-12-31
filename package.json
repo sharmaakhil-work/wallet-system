@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "server.js",
   "scripts": {
-    "test": "jest --runInBand",
+    "test": "vitest run",
     "dev": "nodemon server.js",
     "demo": "node scripts/demo.js",
     "start": "node server.js"
@@ -19,20 +19,15 @@
     "express-rate-limit": "^7.5.0",
     "express-validator": "^7.2.1",
     "helmet": "^8.0.0",
-    "mongoose": "^8.12.1"
+    "mongoose": "^9.14.2"
   },
   "devDependencies": {
-    "jest": "^29.7.0",
-    "mongodb-memory-server": "^10.1.4",
+    "mongodb-memory-server": "^12.1.0",
     "nodemon": "^3.1.9",
-    "supertest": "^7.0.0"
+    "supertest": "^7.0.0",
+    "vitest": "^5.1.2"
   },
-  "jest": {
-    "globalSetup": "<rootDir>/tests/globalSetup.js",
-    "globalTeardown": "<rootDir>/tests/globalTeardown.js",
-    "setupFilesAfterEnv": [
-      "<rootDir>/tests/setupTests.js"
-    ],
-    "testTimeout": 30000
+  "engines": {
+    "node": ">=22"
   }
 }

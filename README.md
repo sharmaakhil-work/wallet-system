@@ -15,7 +15,7 @@ The interesting part is what it does when things go wrong:
 
 ## Run it
 
-No database needed. This starts the app with an in-memory MongoDB (the first run downloads a MongoDB binary):
+You need Node.js 22 or newer, and no database. This starts the app with an in-memory MongoDB (the first run downloads a MongoDB binary):
 
 ```sh
 git clone https://github.com/sharmaakhil-work/wallet-system.git
